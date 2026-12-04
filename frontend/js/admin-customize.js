@@ -495,7 +495,7 @@ window.AdminCustomize = (() => {
       }
       // Nothing is read from the server until a section is opened.
       // (the notifications card has its own request, and may already be replaced by now - so look at the event's own path)
-      if (!card.open || !card.matches || !card.matches("details.cz-card") || e.composedPath().some((n) => n.id === "orderMsgRoot" || n.id === "cancelMsgRoot" || n.id === "editRuleRoot")) return;
+      if (!card.open || !card.matches || !card.matches("details.cz-card") || e.composedPath().some((n) => n.id === "orderMsgRoot" || n.id === "cancelMsgRoot" || n.id === "editRuleRoot" || n.id === "otpRoot")) return;
       if (card.querySelector("#czBackupMount")) {
         if (window.AdminBackup && window.AdminBackup.open) window.AdminBackup.open(); // (its own small status call)
         return;
@@ -722,7 +722,7 @@ window.AdminCustomize = (() => {
       ${section(
         "Delivery time choices",
         `
-        ${toggleRow("showDeliverySlots", "Let customers pick a delivery time", "On the Final Step page, between the items and the special instructions. Customers can also leave it empty - it is never required.")}
+        ${toggleRow("showDeliverySlots", "Let customers pick a delivery time", "On the Final Step page, between the items and the special instructions. Customers must choose a time before they can place the order. Turn this off to stop asking for one.")}
         ${textField("deliverySlotsLabel", "Heading above the choices", 60)}
         <div class="cz-sched" id="czSched">
           <div class="cz-sched-title">Delivery slot availability</div>
@@ -769,6 +769,7 @@ window.AdminCustomize = (() => {
       <div id="orderMsgRoot"></div>
       <div id="cancelMsgRoot"></div>
       <div id="editRuleRoot"></div>
+      <div id="otpRoot"></div> <!-- OTP: js/admin-otp.js (see _revert_otp/MANIFEST.txt) -->
 
       ${section(
         "Store-offline messages",
@@ -1456,7 +1457,7 @@ window.AdminCustomize = (() => {
 
   // Settings that are saved by their own buttons (upload / remove), never as part of a section Save.
   const NOT_SPREAD = new Set(["banners", "logoUrl", "splashImageUrl"]);
-  const isRealCard = (card) => !(card.id === "czTplCard" || card.closest("#orderMsgRoot, #cancelMsgRoot, #editRuleRoot") || card.querySelector("#czBackupMount"));
+  const isRealCard = (card) => !(card.id === "czTplCard" || card.closest("#orderMsgRoot, #cancelMsgRoot, #editRuleRoot, #otpRoot") || card.querySelector("#czBackupMount"));
 
   /** Whole sections: when anything in a section changed, ALL of that section's settings (those read from the server) are sent, and the
    *  server replaces them completely - so what is stored is always exactly what the section shows, never a mix of old and new.

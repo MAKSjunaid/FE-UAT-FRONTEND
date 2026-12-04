@@ -1,0 +1,125 @@
+/* Customer website: the "Verify your mobile number" pop-up (js/otp.js). Shown only while the admin has OTP switched on.
+ * Its own overlay (over the sheets, under the toasts), so the sheet behind - the sign-in or "Your Details" form - stays exactly as it was.
+ * Fields are 16px+ (iPhone does not zoom in). Day and night follow the site's variables. */
+html.otp-open, html.otp-open body { overflow: hidden; }
+
+.otp-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 940;
+  display: flex;
+  align-items: flex-start; /* near the top: the phone's keyboard comes up from below and must not cover the box */
+  justify-content: center;
+  padding: calc(var(--safe-top, 0px) + 9vh) 14px 14px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(23, 20, 15, 0.58);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: otpFade 0.18s ease-out both;
+}
+.otp-card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  box-sizing: border-box;
+  padding: 20px 18px 16px;
+  border-radius: 22px;
+  background: var(--bg-page);
+  color: var(--text-main);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: otpRise 0.26s var(--ease-out) both;
+}
+.otp-x {
+  position: absolute; top: 10px; right: 10px;
+  display: flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; padding: 0;
+  border: 1.5px solid rgba(127, 127, 127, 0.5); border-radius: 50%;
+  background: var(--bg-card, transparent); color: var(--text-main);
+  font-size: 15px; line-height: 1; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.otp-x:active { background: rgba(127, 127, 127, 0.22); }
+.otp-ico { font-size: 34px; line-height: 1; margin-bottom: 6px; }
+.otp-title { margin: 0 0 4px; font-family: var(--font-body); font-size: 18px; font-weight: 600; color: var(--text-main); }
+.otp-sub { margin: 0 0 14px; font-size: 13.5px; line-height: 1.4; color: var(--text-muted); }
+.otp-sub b { color: var(--text-main); font-weight: 600; white-space: nowrap; }
+.otp-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 54px;
+  padding: 8px 10px;
+  border: 1.5px solid rgba(201, 161, 59, 0.55);
+  border-radius: var(--r-sm);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 24px; /* 16px or more: no zoom on iPhone */
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-align: center;
+  text-indent: 0.32em;
+  /* a tap must always reach the box and bring the keyboard up (some phones swallow taps on a box that is "not selectable" or inside a pannable layer) */
+  -webkit-user-select: text; user-select: text;
+  -webkit-appearance: none; appearance: none;
+  touch-action: manipulation;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.otp-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 161, 59, 0.22); }
+.otp-input::placeholder { color: var(--text-muted); opacity: 0.45; letter-spacing: 0.2em; font-weight: 500; }
+.otp-err { min-height: 18px; margin: 6px 0 8px; font-size: 12.5px; font-weight: 500; color: var(--danger); line-height: 1.35; }
+.otp-card .btn { width: 100%; min-height: 48px; }
+.otp-row { margin-top: 12px; font-size: 13px; color: var(--text-muted); }
+.otp-link {
+  border: 0; background: none; padding: 6px 4px;
+  font: inherit; font-size: 13px; font-weight: 600;
+  color: var(--gold-dark); cursor: pointer;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+html.night .otp-link { color: var(--gold-light); }
+.otp-link:disabled { color: var(--text-muted); text-decoration: none; cursor: default; opacity: 0.8; }
+.otp-wait { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 0 8px; font-size: 14px; font-weight: 500; color: var(--text-muted); }
+.otp-wait .spinner { width: 26px; height: 26px; }
+
+@keyframes otpFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes otpRise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (max-height: 520px) { .otp-ov { padding-top: calc(var(--safe-top, 0px) + 10px); } }
+@media (prefers-reduced-motion: reduce) { .otp-ov, .otp-card { animation: none; } }
+
+/* the phone's keyboard is up (the visible part of the page is small, see fit() in otp.js): everything moves up and gets compact, so the code box
+   and the Verify button stay above the keyboard */
+.otp-ov.is-tight { padding-top: calc(var(--safe-top, 0px) + 8px); padding-bottom: 8px; }
+.otp-ov.is-tight .otp-card { padding: 12px 16px 12px; }
+.otp-ov.is-tight .otp-ico { display: none; }
+.otp-ov.is-tight .otp-title { font-size: 16px; margin-bottom: 2px; }
+.otp-ov.is-tight .otp-sub { margin-bottom: 8px; font-size: 12.5px; }
+.otp-ov.is-tight .otp-input { min-height: 46px; font-size: 22px; }
+.otp-ov.is-tight .otp-err { margin: 4px 0 6px; min-height: 16px; }
+.otp-ov.is-tight .otp-card .btn { min-height: 44px; }
+.otp-ov.is-tight .otp-row { margin-top: 6px; }
+.otp-ov.is-tight .otp-x { top: 2px; right: 2px; }
+
+/* the number with "Change" beside it */
+.otp-num { white-space: nowrap; }
+.otp-sub .otp-link { padding: 2px 4px; font-size: 13px; }
+.otp-title { padding: 0 30px; }
+.otp-ov.is-tight .otp-x { width: 30px; height: 30px; top: 6px; right: 6px; font-size: 13px; }
+
+/* night: the pop-up is dark with a soft gold edge, the ✕ ring and the link colours follow */
+html.night .otp-ov { background: rgba(0, 0, 0, 0.7); }
+html.night .otp-card { background: #1a1710; color: #f1ead8; border: 1px solid rgba(240, 217, 138, 0.22); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6); }
+html.night .otp-x { border-color: rgba(240, 217, 138, 0.55); background: rgba(240, 217, 138, 0.08); color: #f0d98a; }
+html.night .otp-x:active { background: rgba(240, 217, 138, 0.2); }
+html.night .otp-title, html.night .otp-sub b { color: #f1ead8; }
+html.night .otp-sub { color: #b9ae92; }
+html.night .otp-input { background: #0e0c08; color: #f1ead8; border-color: rgba(240, 217, 138, 0.5); }
+html.night .otp-input:focus { border-color: #f0d98a; box-shadow: 0 0 0 3px rgba(240, 217, 138, 0.22); }
+html.night .otp-input::placeholder { color: #8c8165; }
+html.night .otp-link { color: #f0d98a; }
+html.night .otp-link:disabled { color: #8c8165; }
+html.night .otp-row { color: #b9ae92; }
+html.night .otp-err { color: #ff8a80; }

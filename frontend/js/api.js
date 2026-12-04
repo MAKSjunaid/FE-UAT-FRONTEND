@@ -7,7 +7,7 @@
  * number and name - are therefore also kept in a small cookie of this site, and read back from it whenever the storage has lost them.
  * Removing one removes both, so signing out still signs out. */
 (() => {
-  const KEYS = ["freshcutz_admin_token", "freshcutz_admin_me", "freshcutz_profile_phone", "freshcutz_profile_name"];
+  const KEYS = ["freshcutz_admin_token", "freshcutz_admin_me", "freshcutz_profile_phone", "freshcutz_profile_name", "freshcutz_otp_proofs"];
   let ls;
   try { ls = window.localStorage; } catch (_) { return; }
   if (!ls || typeof Storage === "undefined") return;
@@ -106,12 +106,29 @@ const Api = (() => {
     }
   }
 
+  // OTP (see otp.js, only does anything while the admin has phone verification switched on): the requests that identify a customer by phone
+  // carry the proof that this number was verified by SMS code (header X-Phone-Proof; ?proof= for a live connection). No proof saved = nothing added.
+  function phoneOf(path, body) {
+    const m = /[?&]phone=([^&]*)/.exec(path);
+    if (m) {
+      try { return decodeURIComponent(m[1]); } catch (_) { return m[1]; }
+    }
+    return body && typeof body === "object" && typeof body.phone === "string" ? body.phone : "";
+  }
+  function proofFor(path, body) {
+    if (!window.PhoneOtp || !(path.startsWith("/api/customers/") || path === "/api/orders")) return "";
+    const phone = phoneOf(path, body);
+    return phone ? window.PhoneOtp.proofFor(phone) : "";
+  }
+
   async function request(method, path, body, isMultipart = false) {
     const headers = {};
     const token = adminToken();
     if (path.startsWith("/api/admin") && token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
+    const phoneProof = proofFor(path, isMultipart ? undefined : body);
+    if (phoneProof) headers["X-Phone-Proof"] = phoneProof;
 
     let payload;
     if (isMultipart) {
@@ -184,6 +201,13 @@ const Api = (() => {
     const data = contentType.includes("application/json") ? await response.json() : null;
 
     if (!response.ok) {
+      if (response.status === 401 && !isAdminPath && data && data.message === "OTP_REQUIRED") {
+        // OTP is on and this number has no valid proof here (see otp.js): the customer is asked for a code once
+        try { window.dispatchEvent(new CustomEvent("freshcutz:otp-required", { detail: { phone: phoneOf(path, body) } })); } catch (_) { /* ignore */ }
+        const needed = new Error("Please verify your mobile number to continue");
+        needed.code = "OTP_REQUIRED";
+        throw needed;
+      }
       const message = (data && (data.message || (data.details || []).join(", "))) || "Something went wrong";
       throw new Error(message);
     }
@@ -225,6 +249,9 @@ const Api = (() => {
     // For building an EventSource URL (EventSource has no fetch-style
     // wrapper of its own to go through request() above) against the same
     // FRESHCUTZ_API_BASE every other call uses.
-    streamUrl: (path) => `${base()}${path}`,
+    streamUrl: (path) => {
+      const proof = proofFor(path);
+      return `${base()}${path}${proof ? (path.includes("?") ? "&" : "?") + "proof=" + encodeURIComponent(proof) : ""}`;
+    },
   };
 })();
