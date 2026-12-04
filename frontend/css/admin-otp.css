@@ -1,0 +1,41 @@
+/* Customize -> "OTP verification" (js/admin-otp.js). Fields are 16px so an iPhone does not zoom in when one is tapped. */
+.ot-wrap .ot-sec { margin: 14px 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.ot-wrap .nm-field input[type="text"] { min-height: 44px; }
+.ot-wrap .ot-secret { -webkit-text-security: disc; text-security: disc; }
+.ot-wrap .ot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.ot-wrap .cc-select { font-size: 16px; }
+.ot-wrap .ot-state { margin: 0 0 8px; padding: 8px 10px; border-radius: var(--r-sm); background: #f6f1e0; font-size: 12.5px; color: var(--ink); }
+.ot-wrap .ot-state.ot-good { background: #e8f5e9; color: #1b5e20; }
+.ot-wrap .ot-state.ot-warn { background: #fff4e0; color: #8a4b00; }
+.ot-wrap .ot-problem { margin: 0 0 8px; padding: 8px 10px; border-radius: var(--r-sm); background: #fdecea; color: #8c1d18; font-size: 12.5px; word-break: break-word; }
+.ot-wrap .ot-keyrow { margin: 0; }
+.ot-wrap .ot-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: var(--danger); text-decoration: underline; cursor: pointer; }
+.ot-wrap .ot-test { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.ot-wrap .ot-test[hidden] { display: none; }
+.ot-wrap .ot-test input[type="text"] { flex: 1; min-width: 0; padding: 10px 12px; border: 1.5px solid #e6dcc0; border-radius: var(--r-sm); background: #fff; font: inherit; font-size: 16px; color: var(--text-main); box-sizing: border-box; }
+.ot-wrap .ot-test input:focus { outline: none; border-color: var(--gold); }
+.ot-wrap .ot-test .nm-chip { flex: none; min-height: 44px; }
+.ot-wrap .ot-test .nm-chip:disabled { opacity: .5; }
+.ot-wrap .ot-result { min-height: 0; font-size: 12.5px; font-weight: 700; color: var(--text-muted); word-break: break-word; }
+.ot-wrap .ot-result.is-ok { color: var(--success); }
+.ot-wrap .ot-result.is-bad { color: var(--danger); }
+@media (max-width: 380px) { .ot-wrap .ot-grid { grid-template-columns: 1fr; } }
+.ot-wrap .ot-link-plain { color: var(--gold-dark, #9a7410); }
+.ot-wrap .ot-keyshown { display: block; margin: 4px 0 6px; padding: 8px 10px; border-radius: var(--r-sm); background: #f6f1e0; font: 600 13px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); word-break: break-all; user-select: all; -webkit-user-select: all; }
+.ot-wrap .ot-keyshown[hidden] { display: none; }
+
+/* "Customer didn't get the SMS?" - give a code */
+.ot-wrap .ot-give { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 8px; }
+.ot-wrap .ot-give input[type="text"] { grid-column: 1 / -1; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1.5px solid #e6dcc0; border-radius: var(--r-sm); background: #fff; font: inherit; font-size: 16px; color: var(--text-main); box-sizing: border-box; }
+.ot-wrap .ot-give input:focus { outline: none; border-color: var(--gold); }
+.ot-wrap .ot-give .cc-select { min-height: 44px; min-width: 0; }
+.ot-wrap .ot-give .nm-chip { min-height: 44px; }
+.ot-wrap .ot-give .nm-chip:disabled { opacity: .5; }
+.ot-wrap .ot-given { margin: 0 0 8px; padding: 12px; border-radius: var(--r-sm); background: #e8f5e9; text-align: center; }
+.ot-wrap .ot-given[hidden] { display: none; }
+.ot-wrap .ot-given-for { font-size: 12.5px; font-weight: 700; color: #1b5e20; }
+.ot-wrap .ot-code { margin: 4px 0; font: 800 30px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .18em; text-indent: .18em; color: #1b5e20; user-select: all; -webkit-user-select: all; }
+.ot-wrap .ot-given-until { margin-bottom: 8px; font-size: 12.5px; color: #1b5e20; }
+.ot-wrap .ot-given .nm-chip { min-height: 44px; }
+html.night .ot-wrap .ot-given { background: rgba(76, 175, 80, 0.16); }
+html.night .ot-wrap .ot-given-for, html.night .ot-wrap .ot-code, html.night .ot-wrap .ot-given-until { color: #9be3a0; }
