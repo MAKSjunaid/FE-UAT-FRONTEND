@@ -40,7 +40,7 @@
     checkoutButtonText: "Proceed to Checkout →",
     placeOrderText: "Place Order",
     notesLabel: "Special instructions (optional)",
-    deliverySlotsLabel: "Preferred delivery time (optional)",
+    deliverySlotsLabel: "Preferred delivery time",
     paymentLabel: "Payment mode",
     codLabel: "Cash on delivery",
     upiLabel: "UPI",

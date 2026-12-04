@@ -306,6 +306,13 @@ window.ProfileSheet = (() => {
     if (saved && saved.name) setName(phone, saved.name);
   }
 
+  /** A customer confirmed by an SMS code at checkout whose number is already a customer: signed in right there (My Account then shows the name and the orders). */
+  function signInFound(phone, found) {
+    if (!phone || !found || found.found === false) return;
+    savePhone(phone);
+    if (found.name) setName(phone, found.name);
+  }
+
   /** An order was just placed (checkout): the address may be new and there is a new order at the top - both are read again. */
   function orderPlaced(phone, order) {
     if (window.OrderStatus && order && order.orderCode) OrderStatus.markPlaced(order.orderCode); // (reads "Order Placed" for 5 seconds, then "Confirmed")
@@ -379,6 +386,14 @@ window.ProfileSheet = (() => {
         return;
       }
       const phone = Utils.normalizePhone(raw);
+
+      // OTP (only while the admin has it switched on, see otp.js): the number is confirmed with an SMS code first; closing the pop-up leaves the form as it was
+      if (window.PhoneOtp) {
+        btn.disabled = true;
+        const verified = await window.PhoneOtp.ensure(phone);
+        btn.disabled = false;
+        if (!verified) return;
+      }
 
       btn.disabled = true;
       btn.innerHTML = `<span class="spinner"></span> Signing in...`;
@@ -1663,5 +1678,5 @@ window.ProfileSheet = (() => {
   trackCheck();
   window.addEventListener("storage", paintAccountButton); // (another tab)
 
-  return { open: openProfileIcon, openAccount: () => openProfileIcon("account"), openOrders: () => openProfileIcon("orders"), returnOnClose, activeOrders, findOrder, trackDetailsHtml, reorderOrder, trackText, signIn: () => openLogin(true), editAddress, getSavedPhone, getName, profileChanged, savePhone: orderPlaced };
+  return { open: openProfileIcon, openAccount: () => openProfileIcon("account"), openOrders: () => openProfileIcon("orders"), returnOnClose, activeOrders, findOrder, trackDetailsHtml, reorderOrder, trackText, signIn: () => openLogin(true), signOut: clearPhone, editAddress, getSavedPhone, getName, profileChanged, signInFound, savePhone: orderPlaced };
 })();

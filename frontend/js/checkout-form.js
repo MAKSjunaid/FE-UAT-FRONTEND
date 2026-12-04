@@ -41,7 +41,7 @@ window.CheckoutForm = (() => {
             <input id="cf-phone" name="phone" type="tel" inputmode="numeric" required autocomplete="tel" placeholder="10-digit mobile number" value="${Utils.escapeHtml(prefillPhone)}" />
             <div class="error" data-err="phone"></div>
           </div>
-          <div class="field">
+          <div class="field" id="cf-phone2-field">
             <label for="cf-phone2">Re-enter mobile number</label>
             <input id="cf-phone2" name="phone2" type="tel" inputmode="numeric" required autocomplete="off" placeholder="Re-enter 10-digit mobile number" value="${Utils.escapeHtml(prefillPhone)}" />
             <div class="error" data-err="phone2"></div>
@@ -59,13 +59,27 @@ window.CheckoutForm = (() => {
     // the second box is there to catch typos, so pasting the first number into it is blocked
     sheet.querySelector("#cf-phone2").addEventListener("paste", (e) => e.preventDefault());
 
+    // OTP (see otp.js): while the admin has it switched on, the number is confirmed by an SMS code, so it is asked for once only
+    const phone2Field = sheet.querySelector("#cf-phone2-field");
+    const phone2Input = sheet.querySelector("#cf-phone2");
+    const otpOn = () => !!(window.PhoneOtp && window.PhoneOtp.requiredNow());
+    const applyOtpMode = () => {
+      const on = otpOn();
+      phone2Field.hidden = on;
+      phone2Field.style.display = on ? "none" : "";
+      phone2Input.required = !on;
+      phone2Input.disabled = on;
+    };
+    applyOtpMode();
+    if (window.PhoneOtp) window.PhoneOtp.status().then(applyOtpMode).catch(() => {});
+
     nextBtn.addEventListener("click", async (e) => {
       e.preventDefault();
       const data = new FormData(form);
       const errors = {};
       if (!data.get("customerName")?.trim()) errors.customerName = SiteCustomize.text("errName");
       if (!Utils.validatePhone(data.get("phone"))) errors.phone = SiteCustomize.text("errPhone");
-      else if (Utils.normalizePhone(data.get("phone2") || "").slice(-10) !== Utils.normalizePhone(data.get("phone")).slice(-10))
+      else if (!otpOn() && Utils.normalizePhone(data.get("phone2") || "").slice(-10) !== Utils.normalizePhone(data.get("phone")).slice(-10))
         errors.phone2 = data.get("phone2")?.trim() ? "The two mobile numbers don't match. Please check and try again." : "Please re-enter your mobile number.";
       if (Object.keys(errors).length > 0) {
         showErrors(sheet, errors);
@@ -75,6 +89,14 @@ window.CheckoutForm = (() => {
       const customerName = data.get("customerName").trim();
       const phone = Utils.normalizePhone(data.get("phone"));
 
+      // OTP (only while the admin has it switched on, see otp.js): new and returning customers confirm the number with an SMS code first
+      if (window.PhoneOtp) {
+        nextBtn.disabled = true;
+        const verified = await window.PhoneOtp.ensure(phone);
+        nextBtn.disabled = false;
+        if (!verified) return;
+      }
+
       nextBtn.disabled = true;
       nextBtn.innerHTML = `<span class="spinner"></span> Checking...`;
       let existing = null;
@@ -82,6 +104,10 @@ window.CheckoutForm = (() => {
         existing = await Api.get(`/api/customers/lookup?phone=${encodeURIComponent(phone)}`);
       } catch {
         existing = null; // a lookup hiccup shouldn't block checkout — just start with a blank address
+      }
+      // an existing customer confirmed by the SMS code is signed in right here: going back or closing leaves the account signed in (My Account shows the name)
+      if (existing && existing.found && window.PhoneOtp && window.PhoneOtp.proofFor(phone) && window.ProfileSheet && window.ProfileSheet.signInFound) {
+        window.ProfileSheet.signInFound(phone, existing);
       }
       openDeliveryStep(customerName, phone, existing);
     });
@@ -105,7 +131,7 @@ window.CheckoutForm = (() => {
     return !!(prefill && prefill.flatNo?.trim() && prefill.addressLine?.trim());
   }
 
-  /** "Preferred delivery time (optional)". Never required: nothing is chosen to begin with, one at a time, and tapping the chosen one
+  /** "Preferred delivery time". A must now (like the payment mode, see slotChosen): nothing is chosen to begin with, one at a time, and tapping the chosen one
    * again clears it. Two ways to show it (the admin's Delivery time choices):
    *  - Today / Tomorrow (default): day buttons, then the times of the chosen day. A slot is offered for today only while it starts at
    *    least the admin's advance notice from now (India time); every slot is offered for
@@ -136,7 +162,8 @@ window.CheckoutForm = (() => {
   function deliverySlotsHtml() {
     const d = SiteCustomize.deliverySlots();
     if (!d.show) return "";
-    const label = Utils.escapeHtml(d.label);
+    // the time is a must now: a heading saved earlier with "(optional)" in it is shown without that word
+    const label = Utils.escapeHtml(String(d.label || "").replace(/\s*\(\s*optional\s*\)/i, "").trim() || "Preferred delivery time");
     if (d.schedule) {
       const plan = slotPlanNow(d);
       if (plan.length) {
@@ -158,6 +185,7 @@ window.CheckoutForm = (() => {
               ${d.slots.map((s) => `<button type="button" class="slot-chip" aria-pressed="false" data-slot="${Utils.escapeHtml(s)}">${Utils.escapeHtml(s)}</button>`).join("")}
             </div>
             <input type="hidden" name="deliverySlot" value="" />
+            <div class="error" data-role="slot-err"></div>
           </div>
         </div>`;
   }
@@ -214,6 +242,7 @@ window.CheckoutForm = (() => {
       const btn = e.target.closest(".slot-chip");
       if (!btn) return;
       say("");
+      box.classList.remove("slot-missing", "slot-attn"); // a time was picked: the red border and the message go
       const wasOn = btn.classList.contains("is-selected");
       box.querySelectorAll(".slot-chip").forEach((b) => {
         b.classList.remove("is-selected");
@@ -246,9 +275,33 @@ window.CheckoutForm = (() => {
   /** Place Order: a chosen time that is no longer offered (the clock moved on) is cleared with a message instead of being sent. */
   function slotsStillValid(sheet) {
     const box = sheet.querySelector('[data-role="slots"]');
-    if (!box || !box.revalidate) return true;
-    if (box.revalidate()) return true;
-    box.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!box) return true;
+    if (box.revalidate && !box.revalidate()) {
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+    return slotChosen(box);
+  }
+
+  /** The delivery time is a must (like the payment mode) whenever times are offered: with none chosen it says so under the times, scrolls there,
+   * shows a red border and makes it blink. Nothing is asked when the admin hides the delivery time or no time is on offer. */
+  function slotChosen(box) {
+    if (!box.querySelector(".slot-chip")) return true;
+    const input = box.querySelector('input[name="deliverySlot"]');
+    if (input && input.value) return true;
+    const err = box.querySelector('[data-role="slot-err"]');
+    if (err) err.textContent = "Please choose a delivery time";
+    const area = box.closest(".sheet-body") || box.parentElement;
+    const top = area.scrollTop + (box.getBoundingClientRect().top - area.getBoundingClientRect().top) - Math.max(12, (area.clientHeight - box.offsetHeight) / 2);
+    try {
+      area.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    } catch {
+      area.scrollTop = Math.max(0, top);
+    }
+    box.classList.add("slot-missing");
+    box.classList.remove("slot-attn");
+    void box.offsetWidth; // (restarts the blink when tapped again)
+    box.classList.add("slot-attn");
     return false;
   }
 
@@ -669,6 +722,14 @@ window.CheckoutForm = (() => {
       if (window.Rewards) window.Rewards.afterOrder(); // what the order used is gone from the customer's list
       window.CheckoutSheet.openSuccess(order);
     } catch (err) {
+      if (err && err.code === "OTP_REQUIRED" && window.PhoneOtp) {
+        // OTP was switched on (or the number's 30 days ended) while the customer was on this screen: the code is asked for here, then they tap the button again
+        btn.disabled = false;
+        btn.textContent = SiteCustomize.t("placeOrderText");
+        const verified = await window.PhoneOtp.ensure(phone);
+        if (verified && window.Toast && Toast.show) Toast.show("Mobile number verified. Please tap the button again to place your order.", "success");
+        return;
+      }
       Toast.msg("serverError", { message: err.message });
       if (window.Charges && /changed/i.test(err.message || "")) window.Charges.stale(); // the screen shows the new total
       else if (window.Rewards && /offer|voucher|hold|run out|claim/i.test(err.message || "")) window.Rewards.refresh(true); // an offer was refused: the card shows how it stands now
