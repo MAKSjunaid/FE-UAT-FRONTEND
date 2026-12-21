@@ -396,17 +396,18 @@ window.AdminStats = (() => {
   }
 
   // ---- Sub-tabs ----------------------------------------------------------
-  const PANES = ["days", "customers", "items"];
+  const PANES = ["days", "customers", "items", "groups"];
   let activePane = "days";
   // A pane is "dirty" when the period (or the underlying orders) may have
   // changed since it last fetched. Only the visible pane refetches
   // eagerly; the rest wait until they're opened.
-  const dirty = { days: true, customers: true, items: true };
+  const dirty = { days: true, customers: true, items: true, groups: true };
 
   const paneRefreshers = {
     days: () => loadOverview(true),
     customers: () => window.AdminSalesCustomers?.refresh(),
     items: () => window.AdminItems?.refresh(),
+    groups: () => window.AdminPrep?.refreshSales(),
   };
 
   function refreshPane(name) {
@@ -449,6 +450,7 @@ window.AdminStats = (() => {
     // out of date now — drop it so their next refresh asks the server.
     window.AdminSalesCustomers?.clearCache?.();
     window.AdminItems?.clearCache?.();
+    window.AdminPrep?.clearCache?.();
     PANES.forEach((p) => {
       dirty[p] = true;
     });
@@ -982,6 +984,7 @@ window.AdminStats = (() => {
     days: { view: "day", slug: "ByDay" },
     customers: { view: "customer", slug: "ByCustomer" },
     items: { view: "item", slug: "ByItem" },
+    groups: { view: "item", slug: "ByItem" }, // no file of its own: the By Item file
   };
   const STATUS_SLUGS = { ALL: "All", NEW: "New", DELIVERED: "Delivered", CANCELLED: "Cancelled" };
 
