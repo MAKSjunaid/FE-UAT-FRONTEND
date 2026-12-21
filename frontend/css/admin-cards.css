@@ -328,8 +328,12 @@
 }
 
 /* Five order tabs (All / New / Packed / Delivered / Cancelled) fit a phone's width without sideways scrolling. */
-#orderStatusFilter { gap: 5px; }
-#orderStatusFilter .admin-tab { padding: 9px 9px; font-size: 12px; }
+/* Orders status row (All / New / Packed / Delivered / Cancelled) as plain text with a line underneath; the chosen one gets a short gold line.
+   To go back to the five buttons: _revert_line/MANIFEST.txt */
+#orderStatusFilter { gap: 0; padding: 0; background: transparent; border-bottom: 1px solid #e6dcc0; margin-bottom: 8px; overflow: visible; }
+#orderStatusFilter .admin-tab { flex: 1 1 auto; position: relative; justify-content: center; padding: 5px 2px 7px; border: 0; border-radius: 0; background: transparent; font-size: 13.5px; line-height: 1.3; font-weight: 400; color: var(--text-muted); }
+#orderStatusFilter .admin-tab.active { background: transparent; color: var(--ink); font-weight: 500; }
+#orderStatusFilter .admin-tab.active::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -1px; height: 2px; border-radius: 2px; background: var(--gold); }
 
 /* ---- UPI payment screenshot: button on the order card + full-screen viewer ---- */
 .upi-line { display: inline; line-height: 2.1; }

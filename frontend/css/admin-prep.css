@@ -1,0 +1,110 @@
+/* Item groups (js/admin-prep.js): Products > Catalog tools > Item groups, Orders > ⋯ > Group totals, Sales > By Group.
+ * Same cards, colours and sizes as the rest of the admin; normal text weight; inputs are 16px so an iPhone does not zoom in. */
+.pg-sheet .sheet-body { gap: var(--sp-2); }
+.pg-hint { margin: 0 0 var(--sp-2); font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+.pg-shint { margin: 0 0 var(--sp-2); }
+
+
+/* a row: group, count, arrow */
+.pg-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px var(--sp-3); margin: 0;
+  background: var(--bg-card); border: 0; border-radius: var(--r-md); box-shadow: var(--shadow-sm);
+  font: inherit; font-size: 15px; font-weight: 500; color: var(--ink); text-align: left; cursor: pointer;
+}
+.pg-row-plain { cursor: default; box-shadow: none; background: transparent; padding-left: 2px; }
+.pg-row-warn { border: 1px solid #e0b24d; }
+.pg-list { display: flex; flex-direction: column; gap: var(--sp-2); }
+.pg-dot { flex: 0 0 auto; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; }
+.pg-row .pg-dot { margin-right: 0; }
+.pg-rname { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pg-rcount { flex: 0 0 auto; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
+.pg-chev { flex: 0 0 auto; color: var(--text-muted); font-size: 18px; line-height: 1; }
+.pg-new { display: flex; gap: 8px; margin-top: var(--sp-2); }
+.pg-new input { flex: 1; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1.5px solid #e6dcc0; border-radius: var(--r-sm); background: var(--bg-card); font: inherit; font-size: 16px; color: var(--ink); box-sizing: border-box; }
+.pg-new input:focus, .pg-tools input:focus, .pg-tools select:focus, .pg-size input:focus { outline: none; border-color: var(--gold); }
+.pg-new .btn { flex: 0 0 auto; min-height: 44px; }
+
+/* choose items */
+.pg-colors { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 var(--sp-2); }
+.pg-sw { width: 26px; height: 26px; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
+.pg-sw.is-on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--bg-card) inset; }
+.pg-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pg-tools input { grid-column: 1 / -1; }
+.pg-tools input, .pg-tools select { min-width: 0; min-height: 44px; padding: 10px 12px; border: 1.5px solid #e6dcc0; border-radius: var(--r-sm); background: var(--bg-card); font: inherit; font-size: 16px; color: var(--ink); box-sizing: border-box; }
+.pg-selrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pg-items { display: flex; flex-direction: column; }
+.pg-item { padding: 10px 0; border-bottom: 1px solid #eee3cc; }
+.pg-pick { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.pg-pick input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--gold); }
+.pg-iname { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pg-chip { flex: 0 1 auto; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 9px; border-radius: 999px; background: #f6f1e0; font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+.pg-icat { margin: 2px 0 0 30px; font-size: 12px; color: var(--text-muted); }
+.pg-sizes { margin: 8px 0 0 30px; display: flex; flex-direction: column; gap: 6px; }
+.pg-sizes[hidden] { display: none; }
+.pg-size { display: flex; align-items: center; gap: 8px; }
+.pg-slabel { flex: 1 1 auto; min-width: 0; font-size: 13.5px; color: var(--ink); overflow-wrap: anywhere; }
+.pg-size input, .pg-size select { min-height: 40px; padding: 6px 8px; border: 1.5px solid #e6dcc0; border-radius: var(--r-sm); background: var(--bg-card); font: inherit; font-size: 16px; color: var(--ink); box-sizing: border-box; }
+.pg-amt { width: 96px; flex: 0 0 auto; text-align: right; }
+.pg-unit { width: 80px; flex: 0 0 auto; }
+.pg-size.is-need .pg-amt { border-color: var(--danger); }
+.pg-more { width: 100%; margin: var(--sp-2) 0 0; }
+.pg-link { display: block; margin: 10px auto 0; padding: 4px 8px; background: none; border: 0; font: inherit; font-size: 13.5px; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+.pg-link-danger { color: var(--danger); }
+
+/* Orders > ⋯ > Group totals (a panel on the Orders page) */
+.pg-panel { margin: 0 0 var(--sp-3); padding: var(--sp-3); background: var(--bg-card); border-radius: var(--r-md); box-shadow: var(--shadow-sm); }
+.pg-panel[hidden] { display: none; }
+.pg-ptools { display: flex; gap: 6px; }
+.pg-ptop { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: var(--sp-2); }
+.pg-seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.pg-seg button { padding: 6px 12px; border: 1px solid #e6dcc0; border-radius: 999px; background: var(--bg-card); font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.pg-seg button.is-on { background: #fff3cf; border-color: var(--gold); }
+.pg-refresh { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(23, 20, 15, 0.06); color: var(--ink); cursor: pointer; }
+.pg-refresh svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pg-pmeta { margin: 0 0 var(--sp-2); font-size: 12.5px; color: var(--text-muted); }
+.pg-card { margin-bottom: var(--sp-2); border: 1px solid #eee3cc; border-radius: var(--r-md); overflow: hidden; }
+.pg-chead { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px var(--sp-3); background: none; border: 0; font: inherit; font-size: 15px; font-weight: 500; color: var(--ink); text-align: left; cursor: pointer; }
+.pg-cname { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pg-ctot { flex: 0 0 auto; font-size: 15px; font-weight: 500; }
+.pg-chead .pg-chev { transition: transform var(--dur-fast) var(--ease-out); }
+.pg-card.is-open .pg-chead .pg-chev { transform: rotate(90deg); }
+.pg-lines { display: none; padding: 0 var(--sp-3) 8px; }
+.pg-card.is-open .pg-lines { display: block; }
+.pg-line { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-top: 1px solid #f3ead2; font-size: 13.5px; }
+.pg-lname { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.pg-lsize { flex: 0 0 auto; color: var(--text-muted); font-size: 12.5px; }
+.pg-lamt { flex: 0 0 auto; min-width: 54px; text-align: right; color: var(--ink); }
+.pg-note { padding: 6px 0 0; font-size: 12px; color: #8a4b00; }
+
+/* Sales > By Group (uses the By Item card look; only the weights are lighter) */
+.pg-scard .item-card-name, .pg-scard .item-card-revenue { font-weight: 500; }
+.pg-sname { display: inline-flex; align-items: center; }
+.pg-scard .item-variant-list .pg-more { margin: 6px 12px 10px; width: calc(100% - 24px); }
+
+@media (max-width: 360px) { .pg-size { flex-wrap: wrap; } .pg-slabel { flex: 1 0 100%; } .pg-amt { flex: 1 1 0; width: auto; min-width: 0; } .pg-unit { flex: 0 0 96px; width: 96px; } .pg-tools { grid-template-columns: 1fr; } .pg-sizes { margin-left: 0; } .pg-icat { margin-left: 30px; } }
+
+/* a unit of the admin's own ("other…"): the word is typed on its own line under the size */
+.pg-size { flex-wrap: wrap; }
+.pg-cunit { flex: 1 0 100%; min-width: 0; text-align: left; }
+.pg-cunit[hidden] { display: none; }
+
+/* Orders: the ⋯ button at the end of the search box, and its menu */
+.pg-orow { position: relative; display: flex; align-items: center; gap: 6px; margin-bottom: var(--sp-2); }
+.pg-orow .search-field { flex: 1 1 auto; min-width: 0; }
+.pg-orow .search-field .search-input { box-sizing: border-box; height: 34px; padding: 0 12px 0 32px; font-size: 14px; }
+.pg-orow .search-field .search-input::placeholder { font-size: 14px; }
+.pg-orow .search-field .search-ico { left: 11px; font-size: 13px; }
+.pg-more-btn { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1.5px solid #e6dcc0; border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pg-more-btn svg { width: 17px; height: 17px; }
+.pg-more-btn[aria-expanded="true"] { border-color: var(--gold); }
+.pg-menu { position: absolute; z-index: 30; top: calc(100% - 2px); right: 0; min-width: 170px; padding: 6px; background: var(--bg-card); border-radius: var(--r-sm); box-shadow: var(--shadow-md); }
+.pg-menu[hidden] { display: none; }
+.pg-menu button { display: block; width: 100%; padding: 11px 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--ink); text-align: left; cursor: pointer; }
+.pg-menu button:active, .pg-menu button:hover { background: #f8f4e8; }
+
+/* Plain text everywhere in these screens: the page's normal font, no serif headings, no bold */
+.pg-sheet .sheet-header h2 { font-family: var(--font-body); font-size: 16px; font-weight: 500; }
+.pg-sheet .field label { font-weight: 400; }
+.pg-sheet .btn { font-weight: 500; }
+.pg-ctot, .pg-chead, .pg-row, .pg-pick { font-weight: 400; }
+.pg-ctot { font-weight: 500; }
