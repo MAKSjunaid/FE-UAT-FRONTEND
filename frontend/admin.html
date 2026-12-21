@@ -35,12 +35,13 @@
 <link rel="stylesheet" href="css/components.css?v=3" />
 <link rel="stylesheet" href="css/cart.css" />
 <link rel="stylesheet" href="css/admin-shell.css?v=13" />
-<link rel="stylesheet" href="css/admin-cards.css?v=13" />
+<link rel="stylesheet" href="css/admin-cards.css?v=14" />
 <link rel="stylesheet" href="css/admin-order-edit.css?v=5" />
 <link rel="stylesheet" href="css/admin-otp.css?v=3" /> <!-- OTP (see _revert_otp/MANIFEST.txt) -->
 <link rel="stylesheet" href="css/admin-sales.css?v=6" />
 <link rel="stylesheet" href="css/admin-customers.css" />
 <link rel="stylesheet" href="css/admin-items.css" />
+<link rel="stylesheet" href="css/admin-prep.css?v=7" /> <!-- prep groups (see _revert_category/MANIFEST.txt) -->
 <link rel="stylesheet" href="css/admin-customize.css?v=13" />
 <link rel="stylesheet" href="css/splash.css?v=3" />
 <link rel="stylesheet" href="css/admin-bottomnav.css?v=4" />
@@ -154,7 +155,7 @@
           <input type="search" id="orderSearchInput" class="search-input" placeholder="Search by order ID, phone or name" />
         </div>
       </div>
-      <div class="admin-tabs" style="position:static;padding:0 0 var(--sp-3);background:transparent;border:none;" id="orderStatusFilter">
+      <div class="admin-tabs" style="position:static;" id="orderStatusFilter">
         <button class="admin-tab" data-status="">All</button>
         <button class="admin-tab active" data-status="NEW">New</button>
         <button class="admin-tab" data-status="PACKED">Packed</button>
@@ -234,6 +235,7 @@
         <button class="sales-subtab active" data-pane="days">By Day</button>
         <button class="sales-subtab" data-pane="customers">By Customer</button>
         <button class="sales-subtab" data-pane="items">By Item</button>
+        <button class="sales-subtab" data-pane="groups">By Group</button>
       </nav>
 
       <div class="sales-pane" id="salesPane-days">
@@ -249,6 +251,10 @@
 
       <div class="sales-pane" id="salesPane-items" hidden>
         <div id="itemsList"></div>
+      </div>
+
+      <div class="sales-pane" id="salesPane-groups" hidden>
+        <div id="groupsList"></div>
       </div>
 
     </section>
@@ -366,6 +372,7 @@
   <script src="js/admin-customers.js?v=2"></script>
   <script src="js/admin-sales-customers.js?v=3"></script>
   <script src="js/admin-items.js?v=2"></script>
+  <script src="js/admin-prep.js?v=7"></script>
   <script src="js/site-elements.js?v=12"></script>
   <script src="js/admin-banners.js?v=22"></script>
   <script src="js/admin-specials.js?v=5"></script>
